@@ -120,7 +120,7 @@
     try {
       res = await fetch(`${API().supabaseUrl}/rest/v1/clientes`, {
         method: "POST",
-        headers: { ...h, Prefer: "return=minimal" },
+        headers: { ...h, Prefer: "return=representation" },
         body: JSON.stringify({
           codigo,
           nombre,
@@ -144,6 +144,12 @@
       );
       return;
     }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("El cliente NO se creó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
+      return;
+    }
     document.getElementById("form-cliente-nuevo").hidden = true;
     document.getElementById("form-cliente-nuevo").reset();
     toastFn("Cliente agregado ✔ — ya aparece en el autocompletar del checkout");
@@ -164,7 +170,7 @@
     try {
       res = await fetch(
         `${API().supabaseUrl}/rest/v1/clientes?codigo=eq.${encodeURIComponent(codigo)}`,
-        { method: "DELETE", headers: { ...h, Prefer: "return=minimal" } }
+        { method: "DELETE", headers: { ...h, Prefer: "return=representation" } }
       );
     } catch {
       toastFn("Error de red — no se eliminó. Probá de nuevo", "error");
@@ -172,6 +178,12 @@
     }
     if (!res.ok) {
       toastFn("Error al eliminar (HTTP " + res.status + ")", "error");
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("No se eliminó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     clientes = clientes.filter((x) => x.codigo !== codigo);
@@ -219,7 +231,7 @@
         `${API().supabaseUrl}/rest/v1/clientes?codigo=eq.${encodeURIComponent(editandoCodigo)}`,
         {
           method: "PATCH",
-          headers: { ...h, Prefer: "return=minimal" },
+          headers: { ...h, Prefer: "return=representation" },
           body: JSON.stringify({
             nombre,
             nombre_norm: norm(nombre),
@@ -236,6 +248,12 @@
     }
     if (!res.ok) {
       toastFn("Error al guardar (HTTP " + res.status + ")", "error");
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("El cambio NO se guardó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     cerrarEditar();

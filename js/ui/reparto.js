@@ -407,11 +407,17 @@
           apikey: CFG().supabaseKey,
           Authorization: "Bearer " + t,
           "Content-Type": "application/json",
-          Prefer: "return=minimal",
+          Prefer: "return=representation",
         },
         body: JSON.stringify({ zona: valor }),
       });
       if (!res.ok) toastFn("La zona quedó en esta pantalla pero no se guardó en la nube (HTTP " + res.status + ")", "error");
+      let filas;
+      try { filas = await res.json(); } catch { filas = null; }
+      if (!Array.isArray(filas) || filas.length === 0) {
+        toastFn("La zona NO se guardó en la nube: esta cuenta no tiene permiso. Avisale a Lucho.", "error");
+        return;
+      }
       await guardarZonaCliente(p, zona);
     } catch {
       toastFn("Error de red — la zona no se guardó en la nube", "error");
@@ -438,7 +444,7 @@
           apikey: CFG().supabaseKey,
           Authorization: "Bearer " + t,
           "Content-Type": "application/json",
-          Prefer: "return=minimal",
+          Prefer: "return=representation",
         },
         body: JSON.stringify({ cliente }),
       });
@@ -448,6 +454,12 @@
     }
     if (!res.ok) {
       toastFn(res.status === 401 || res.status === 403 ? "No autorizado — cerrá sesión y volvé a entrar" : "Error al guardar (HTTP " + res.status + ")", "error");
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("El Nº NO se guardó: esta cuenta no tiene permiso. Avisale a Lucho.", "error");
       return;
     }
     p.cliente = cliente;

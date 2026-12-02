@@ -278,7 +278,10 @@
         `${cfg.supabaseUrl}/rest/v1/productos?id=eq.${encodeURIComponent(pid)}`,
         {
           method: "PATCH",
-          headers: { ...h, Prefer: "return=minimal" },
+          // representation: devuelve las filas actualizadas → permite verificar
+          // que el cambio REALMENTE se guardó (RLS puede rechazarlo en silencio
+          // y con return=minimal la app mostraba un "Guardado ✔" falso).
+          headers: { ...h, Prefer: "return=representation" },
           body: JSON.stringify(
             tieneSabores
               ? { precio, en_promo: enPromo, precio_anterior: null, sabores_promo: saboresPromo, sabores_precios: saboresPrecios, descripcion }
@@ -295,6 +298,19 @@
       const noAuth = res.status === 401 || res.status === 403;
       marcarEstado(pid, "✘ " + (noAuth ? "no autorizado" : "error " + res.status), "error");
       toastFn(noAuth ? "No autorizado — cerrá sesión y volvé a entrar" : "Error al guardar (HTTP " + res.status + ")", "error");
+      return;
+    }
+    // Verificación dura: si RLS bloqueó la cuenta (no es admin), PostgREST
+    // responde [] con HTTP 200/204 — detectarlo y NO fingir éxito.
+    let filas;
+    try {
+      filas = await res.json();
+    } catch {
+      filas = null;
+    }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      marcarEstado(pid, "✘ el cambio NO se guardó (cuenta sin permiso)", "error");
+      toastFn("El cambio NO se guardó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     p.precio = precio;
@@ -325,7 +341,7 @@
         `${cfg.supabaseUrl}/rest/v1/productos?id=eq.${encodeURIComponent(pid)}`,
         {
           method: "PATCH",
-          headers: { ...h, Prefer: "return=minimal" },
+          headers: { ...h, Prefer: "return=representation" },
           body: JSON.stringify({ activo: activar }),
         }
       );
@@ -338,6 +354,13 @@
       const noAuth = res.status === 401 || res.status === 403;
       marcarEstado(pid, "✘ " + (noAuth ? "no autorizado" : "error " + res.status), "error");
       toastFn(noAuth ? "No autorizado — cerrá sesión y volvé a entrar" : "Error al guardar (HTTP " + res.status + ")", "error");
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      marcarEstado(pid, "✘ no se guardó (cuenta sin permiso)", "error");
+      toastFn("El cambio NO se guardó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     p.activo = activar;
@@ -360,7 +383,7 @@
     try {
       res = await fetch(`${API().supabaseUrl}/rest/v1/productos?id=eq.${encodeURIComponent(pid)}`, {
         method: "PATCH",
-        headers: { ...h, Prefer: "return=minimal" },
+        headers: { ...h, Prefer: "return=representation" },
         body: JSON.stringify({ sabores_sin_stock: nuevo }),
       });
     } catch {
@@ -369,6 +392,12 @@
     }
     if (!res.ok) {
       toastFn("Error al actualizar (HTTP " + res.status + ")", "error");
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("El cambio NO se guardó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     p.sabores_sin_stock = nuevo;
@@ -391,7 +420,7 @@
     try {
       res = await fetch(
         `${cfg.supabaseUrl}/rest/v1/productos?id=eq.${encodeURIComponent(pid)}`,
-        { method: "DELETE", headers: { ...h, Prefer: "return=minimal" } }
+        { method: "DELETE", headers: { ...h, Prefer: "return=representation" } }
       );
     } catch {
       toastFn("Error de red — no se eliminó. Probá de nuevo", "error");
@@ -400,6 +429,12 @@
     if (!res.ok) {
       const noAuth = res.status === 401 || res.status === 403;
       toastFn(noAuth ? "No autorizado — cerrá sesión y volvé a entrar" : "Error al eliminar (HTTP " + res.status + ")", "error");
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("No se eliminó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     productos = productos.filter((x) => x.id !== pid);
@@ -452,7 +487,7 @@
         `${cfg.supabaseUrl}/rest/v1/productos?id=eq.${encodeURIComponent(pid)}`,
         {
           method: "PATCH",
-          headers: { ...h, "Content-Type": "application/json", Prefer: "return=minimal" },
+          headers: { ...h, "Content-Type": "application/json", Prefer: "return=representation" },
           body: JSON.stringify({ imagen: url }),
         }
       );
@@ -462,6 +497,12 @@
     }
     if (!res2.ok) {
       toastFn("Foto subida, pero no se pudo asociar al producto", "error");
+      return null;
+    }
+    let filas2;
+    try { filas2 = await res2.json(); } catch { filas2 = null; }
+    if (!Array.isArray(filas2) || filas2.length === 0) {
+      toastFn("Foto subida, pero la cuenta no tiene permiso para asociarla. Avisale a Lucho.", "error");
       return null;
     }
     return url;
@@ -545,7 +586,7 @@
         `${cfg.supabaseUrl}/rest/v1/productos?id=eq.${encodeURIComponent(editandoPid)}`,
         {
           method: "PATCH",
-          headers: { ...h, Prefer: "return=minimal" },
+          headers: { ...h, Prefer: "return=representation" },
           body: JSON.stringify({ nombre, descripcion, sabores, sabores_sin_stock: saboresSinStock }),
         }
       );
@@ -560,6 +601,12 @@
           : "Error al guardar (HTTP " + res.status + ")",
         "error"
       );
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("El cambio NO se guardó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     const pid = editandoPid;
@@ -650,7 +697,7 @@
     try {
       res = await fetch(`${cfg.supabaseUrl}/rest/v1/productos`, {
         method: "POST",
-        headers: { ...h, Prefer: "return=minimal" },
+        headers: { ...h, Prefer: "return=representation" },
         body: JSON.stringify(payload),
       });
     } catch {
@@ -664,6 +711,12 @@
           : "Error al crear (HTTP " + res.status + ")",
         "error"
       );
+      return;
+    }
+    let filas;
+    try { filas = await res.json(); } catch { filas = null; }
+    if (!Array.isArray(filas) || filas.length === 0) {
+      toastFn("El producto NO se creó: esta cuenta no tiene permiso de admin. Avisale a Lucho.", "error");
       return;
     }
     form.reset();
