@@ -21,6 +21,15 @@
         nombre: "Biscochito Don Satur",
         sabores: ["Dulce", "Salada", "Tortitas"],
       },
+      "caja-estancia-mendoza-x6": {
+        nombre: "Caja Estancia de Mendoza x6",
+        sabores: ["Malbec", "Blanco", "Blanco Dulce"],
+      },
+      "caja-pan-dulce-x8": {
+        nombre: "Caja Pan Dulce x8",
+        sabores: ["Con Frutas", "Con Chips"],
+        precios: { "Con Frutas": 20000, "Con Chips": 21600 },
+      },
       "gallet-9-de-oro-clasica-agrid-azucr-u": {
         nombre: "Galletitas 9 de Oro",
         sabores: ["Agridulce", "Azucarada", "Clásica"],

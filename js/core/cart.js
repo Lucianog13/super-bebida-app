@@ -5,7 +5,7 @@
   if (typeof module !== "undefined" && module.exports) module.exports = factory();
   else root.Cart = factory();
 })(typeof window !== "undefined" ? window : globalThis, function () {
-  const MAX_POR_ITEM = 20; // tope de unidades por producto en un pedido
+  const MAX_POR_ITEM = Infinity; // sin límite por producto (antes 20) — pedido del cliente
 
   function mismoItem(i, id, sabor) {
     return i.productoId === id && (i.sabor || "") === (sabor || "");

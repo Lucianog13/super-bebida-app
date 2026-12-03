@@ -10,6 +10,7 @@
     gaseosas: "Gaseosas",
     aguas: "Aguas",
     cervezas: "Cervezas",
+    cajones: "Cajones",
     vinos: "Vinos",
     jugos: "Jugos",
     almacen: "Almacén",
