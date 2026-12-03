@@ -955,20 +955,28 @@
     $("panel-productos").hidden = panel !== "productos";
     $("panel-reparto").hidden = panel !== "reparto";
     $("panel-clientes").hidden = panel !== "clientes";
+    $("panel-carrusel").hidden = panel !== "carrusel";
     $("tab-productos").classList.toggle("active", panel === "productos");
     $("tab-reparto").classList.toggle("active", panel === "reparto");
     $("tab-clientes").classList.toggle("active", panel === "clientes");
+    $("tab-carrusel").classList.toggle("active", panel === "carrusel");
     if (panel === "reparto") Reparto.cargar().catch(() => toast("No se pudieron cargar los pedidos de reparto", "error"));
     if (panel === "clientes") {
       ClientesUI.cargar()
         .then(() => ClientesUI.render(""))
         .catch(() => toast("No se pudieron cargar los clientes", "error"));
     }
+    if (panel === "carrusel") {
+      CarruselUI.cargar()
+        .then(() => CarruselUI.render())
+        .catch(() => toast("No se pudieron cargar los productos del carrusel", "error"));
+    }
   }
 
   $("tab-productos").addEventListener("click", () => mostrarPanelAdmin("productos"));
   $("tab-reparto").addEventListener("click", () => mostrarPanelAdmin("reparto"));
   $("tab-clientes").addEventListener("click", () => mostrarPanelAdmin("clientes"));
+  $("tab-carrusel").addEventListener("click", () => mostrarPanelAdmin("carrusel"));
 
   $("btn-ver-pedido-cerrar").addEventListener("click", () => {
     $("modal-ver-pedido").hidden = true;
@@ -1027,6 +1035,7 @@
   AdminUI.init({ lista: $("lista-admin"), busqueda: $("admin-busqueda"), toast });
   Reparto.init({ toast, verPedido: (p) => mostrarRemitoPedido(p), imprimirBoleta: (p) => imprimirRemitos([p]) });
   ClientesUI.init({ lista: $("lista-clientes"), busqueda: $("cliente-busqueda"), toast });
+  CarruselUI.init({ lista: $("lista-carrusel"), listaAgregar: $("lista-carrusel-agregar"), busqueda: $("carrusel-busqueda"), toast });
 
   $("btn-admin-cerrar").addEventListener("click", () => {
     Auth.logout();

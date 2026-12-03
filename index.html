@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=80">
+  <link rel="stylesheet" href="css/style.css?v=81">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -201,6 +201,7 @@
         <button id="tab-productos" class="tab active">Productos</button>
         <button id="tab-reparto" class="tab">Reparto</button>
         <button id="tab-clientes" class="tab">Clientes</button>
+        <button id="tab-carrusel" class="tab">Carrusel</button>
       </div>
       <div id="panel-productos">
       <div class="search-bar">
@@ -290,6 +291,15 @@
           </form>
         </div>
         <div id="lista-clientes" class="lista-admin"></div>
+      </div>
+      <div id="panel-carrusel" hidden>
+        <p class="admin-ayuda">El carrusel de promos de la app muestra estos productos. Quitalos o agregalos desde acá.</p>
+        <div id="lista-carrusel" class="lista-admin"></div>
+        <div class="search-bar">
+          <svg class="icon icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="carrusel-busqueda" placeholder="Buscar producto para agregar al carrusel…" autocomplete="off">
+        </div>
+        <div id="lista-carrusel-agregar" class="lista-admin"></div>
       </div>
     </section>
   </main>
@@ -445,27 +455,28 @@
 
   <div id="zona-impresion" aria-hidden="true"></div>
 
-  <script src="js/data/products.js?v=80"></script>
-  <script src="js/data/sabores.js?v=80"></script>
-  <script src="js/data/zonas.js?v=80"></script>
-  <script src="js/core/net.js?v=80"></script>
-  <script src="js/core/precios.js?v=80"></script>
-  <script src="js/core/cart.js?v=80"></script>
-  <script src="js/core/dia.js?v=80"></script>
-  <script src="js/core/order.js?v=80"></script>
-  <script src="js/core/storage.js?v=80"></script>
-  <script src="js/core/auth.js?v=80"></script>
-  <script src="js/core/cliente.js?v=80"></script>
-  <script src="js/core/reparto-core.js?v=80"></script>
-  <script src="js/config.js?v=80"></script>
-  <script src="js/ui/catalog.js?v=80"></script>
-  <script src="js/ui/cartView.js?v=80"></script>
-  <script src="js/ui/checkout.js?v=80"></script>
-  <script src="js/ui/login.js?v=80"></script>
-  <script src="js/ui/admin.js?v=80"></script>
-  <script src="js/ui/clientes.js?v=80"></script>
-  <script src="js/ui/reparto.js?v=80"></script>
+  <script src="js/data/products.js?v=81"></script>
+  <script src="js/data/sabores.js?v=81"></script>
+  <script src="js/data/zonas.js?v=81"></script>
+  <script src="js/core/net.js?v=81"></script>
+  <script src="js/core/precios.js?v=81"></script>
+  <script src="js/core/cart.js?v=81"></script>
+  <script src="js/core/dia.js?v=81"></script>
+  <script src="js/core/order.js?v=81"></script>
+  <script src="js/core/storage.js?v=81"></script>
+  <script src="js/core/auth.js?v=81"></script>
+  <script src="js/core/cliente.js?v=81"></script>
+  <script src="js/core/reparto-core.js?v=81"></script>
+  <script src="js/config.js?v=81"></script>
+  <script src="js/ui/catalog.js?v=81"></script>
+  <script src="js/ui/cartView.js?v=81"></script>
+  <script src="js/ui/checkout.js?v=81"></script>
+  <script src="js/ui/login.js?v=81"></script>
+  <script src="js/ui/admin.js?v=81"></script>
+  <script src="js/ui/clientes.js?v=81"></script>
+  <script src="js/ui/reparto.js?v=81"></script>
+  <script src="js/ui/carrusel.js?v=81"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/app.js?v=80"></script>
+  <script src="js/app.js?v=81"></script>
 </body>
 </html>
